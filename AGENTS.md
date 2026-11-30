@@ -15,3 +15,7 @@ Work from repo root. Keep changes small and commit/push them to `main` when aske
 - Use Node 24.16.0 or a newer Node 24 patch release.
 - Before release commits, run `npm run check`, `npm run plugin:inspect:runtime`, `npm run pack:check`, and `git diff --check`.
 - Generated surface files are expected to change when the package version changes; run `npm run sync:surface`.
+
+## Shared Maintainer Skills
+
+Before Crabbox work, read [shared skill installation](.agents/skills/AGENTS.md).
