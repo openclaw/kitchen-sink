@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the shared Crabbox skill for maintainer proof instead of a vendored workflow copy; document installation and preserve repository approval rules.
+
 - Stage daily CodeQL scans for main after verified scanner-ownership cutover while preserving pull-request coverage.
 
 ## 0.4.2 - 2026-11-05
