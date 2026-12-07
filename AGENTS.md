@@ -2,6 +2,10 @@
 
 Work from repo root. Keep changes small and commit/push them to `main` when asked.
 
+## Pull requests
+
+- **MUST:** Keep **Allow edits from maintainers** enabled for PRs so maintainers can help update the branch when needed.
+
 ## Release
 
 - npm package: `@openclaw/kitchen-sink`.
