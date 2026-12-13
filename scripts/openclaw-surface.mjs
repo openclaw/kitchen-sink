@@ -97,7 +97,7 @@ export function readOpenClawSurface() {
     )
     .sort();
 
-  const pluginTypesSource = readSurfaceSource(packageRoot, {
+  const { fields: registrarNames } = readSurfaceFields(packageRoot, {
     stablePaths: [
       "src/plugins/plugin-api.types.ts",
       "src/plugins/types.ts",
@@ -107,12 +107,12 @@ export function readOpenClawSurface() {
     fallbackDirs: ["dist/plugin-sdk", "dist"],
     parse: parseApiRegistrarFields,
   });
-  const hookTypesSource = readSurfaceSource(packageRoot, {
+  const { fields: hookNames, source: hookTypesSource } = readSurfaceFields(packageRoot, {
     stablePaths: ["src/plugins/hook-types.ts", "dist/plugin-sdk/src/plugins/hook-types.d.ts"],
     fallbackDirs: ["dist/plugin-sdk", "dist"],
     parse: parseHookNames,
   });
-  const manifestSource = readSurfaceSource(packageRoot, {
+  const { fields: contractNames } = readSurfaceFields(packageRoot, {
     stablePaths: [
       "src/plugins/manifest-types.ts",
       "src/plugins/manifest.ts",
@@ -122,19 +122,19 @@ export function readOpenClawSurface() {
     fallbackDirs: ["dist/plugin-sdk", "dist"],
     parse: (source) => parseTypeFields(source, "PluginManifestContracts"),
   });
-  const registrars = parseApiRegistrarFields(pluginTypesSource).filter(
+  const registrars = registrarNames.filter(
     (registrar) => !deprecatedPluginRegistrars.has(registrar),
   );
   const deprecatedPluginHooks = new Set([
     ...knownDeprecatedPluginHooks,
     ...parseDeprecatedHookNames(hookTypesSource),
   ]);
-  const hooks = parseHookNames(hookTypesSource).filter((hook) => !deprecatedPluginHooks.has(hook));
+  const hooks = hookNames.filter((hook) => !deprecatedPluginHooks.has(hook));
   const parsedSyncHooks = parseSyncHookNames(hookTypesSource);
   const syncHooks = (parsedSyncHooks.length > 0 ? parsedSyncHooks : legacySyncPluginHooks)
     .filter((hook) => hooks.includes(hook))
     .sort();
-  const manifestContracts = parseTypeFields(manifestSource, "PluginManifestContracts").filter(
+  const manifestContracts = contractNames.filter(
     (contract) => !deprecatedManifestContracts.has(contract),
   );
 
@@ -176,26 +176,26 @@ function findPackageRoot(entryPath) {
   throw new Error(`Could not find openclaw package root from ${entryPath}`);
 }
 
-function readSurfaceSource(packageRoot, { stablePaths, fallbackDirs, parse }) {
+function* surfaceFiles(packageRoot, stablePaths, fallbackDirs) {
   for (const relativePath of stablePaths) {
     const filePath = path.join(packageRoot, relativePath);
-    if (!existsSync(filePath)) {
-      continue;
+    if (existsSync(filePath)) {
+      yield filePath;
     }
+  }
+  yield* listDeclarationFiles(packageRoot, fallbackDirs);
+}
+
+function readSurfaceFields(packageRoot, { stablePaths, fallbackDirs, parse }) {
+  for (const filePath of surfaceFiles(packageRoot, stablePaths, fallbackDirs)) {
     const source = readFileSync(filePath, "utf8");
-    if (parse(source).length > 0) {
-      return source;
+    const fields = parse(source, filePath);
+    if (fields.length > 0) {
+      return { source, fields };
     }
   }
 
-  for (const filePath of listDeclarationFiles(packageRoot, fallbackDirs)) {
-    const source = readFileSync(filePath, "utf8");
-    if (parse(source).length > 0) {
-      return source;
-    }
-  }
-
-  return "";
+  return { source: "", fields: [] };
 }
 
 function listDeclarationFiles(packageRoot, relativeDirs) {
@@ -230,7 +230,7 @@ function walkDeclarationFiles(dir) {
   return files;
 }
 
-function parseHookNames(source) {
+function parseHookNames(source, filePath) {
   const arrayMatch = source.match(/PLUGIN_HOOK_NAMES[^=]*=\s*\[([\s\S]*?)\]/);
   if (arrayMatch) {
     return unique([...arrayMatch[1].matchAll(/["'`]([a-z0-9_:-]+)["'`]/g)].map((match) => match[1])).sort();
@@ -239,11 +239,26 @@ function parseHookNames(source) {
   if (declareArrayMatch) {
     return unique([...declareArrayMatch[1].matchAll(/["'`]([a-z0-9_:-]+)["'`]/g)].map((match) => match[1])).sort();
   }
-  const unionMatch = source.match(/type\s+PluginHookName\s*=\s*([\s\S]*?);/);
-  if (unionMatch) {
-    return unique([...unionMatch[1].matchAll(/["'`]([a-z0-9_:-]+)["'`]/g)].map((match) => match[1])).sort();
+  if (!/\btype\s+PluginHookName\s*=/.test(source)) {
+    return [];
   }
-  return [];
+  // The SDK composes its handler map from local and imported types. Only a
+  // finite set of string literals proves we resolved the whole set of keys.
+  const program = ts.createProgram([filePath], {
+    module: ts.ModuleKind.NodeNext,
+    noEmit: true,
+    skipLibCheck: true,
+    types: [],
+  });
+  const alias = program.getSourceFile(filePath)?.statements.find(
+    (node) => ts.isTypeAliasDeclaration(node) && node.name.text === "PluginHookName",
+  );
+  if (!alias) {
+    return [];
+  }
+  const type = program.getTypeChecker().getTypeFromTypeNode(alias.type);
+  const keys = type.isUnion() ? type.types : [type];
+  return keys.every((key) => key.isStringLiteral()) ? keys.map((key) => key.value).sort() : [];
 }
 
 function parseDeprecatedHookNames(source) {

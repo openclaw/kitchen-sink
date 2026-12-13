@@ -173,8 +173,10 @@ host into the plugin's module graph. It extracts the public
 - exported plugin SDK subpaths
 
 The declaration reader supports both object-shaped manifest contracts and the
-key-tuple-based contracts published by OpenClaw 2026.10.1. It refuses to generate
-an empty surface if a required declaration cannot be read.
+key-tuple-based contracts published by OpenClaw 2026.10.1. It reads hook names
+from literal lists and from the combined handler map in OpenClaw 2026.12.8.
+Generation stops if the reader cannot resolve a required declaration or a finite
+set of hook names.
 
 It then writes explicit static evidence for those surfaces: hook registrations,
 registrar calls with no-op callback payloads, SDK import coverage, and manifest

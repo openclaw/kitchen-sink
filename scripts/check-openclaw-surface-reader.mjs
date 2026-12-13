@@ -209,6 +209,54 @@ try {
     assert.ok(surface.pluginSdkExports.includes("openclaw/plugin-sdk/packed-only"));
   });
 
+  withTempOpenClawPackage((writeFile) => {
+    writeBasePackage(writeFile, "0.0.0-hook-map", {});
+    writeFile(
+      "dist/messages.d.ts",
+      "export type MessageHooks = { message_received: () => Promise<void> };\n",
+    );
+    writeFile(
+      "dist/hooks-PACKED.d.ts",
+      [
+        'import type { MessageHooks } from "./messages.js";',
+        "type OpenClawPluginApi = { registerFixture: () => void };",
+        "type PluginManifestContracts = { tools?: string[] };",
+        "type RuntimeHooks = MessageHooks & { model_request: () => Promise<void> };",
+        "type PluginHookHandlerMap = RuntimeHooks & {",
+        "  before_agent_start: () => Promise<void>;",
+        "  before_message_write: () => void;",
+        "  tool_result_persist: () => void;",
+        "  session_end: (event: { nested: string }) => Promise<void>;",
+        "};",
+        "export type PluginHookName = keyof PluginHookHandlerMap;",
+      ].join("\n"),
+    );
+
+    const surface = readOpenClawSurface();
+    assert.deepEqual(surface.hooks, [
+      "before_message_write",
+      "message_received",
+      "model_request",
+      "session_end",
+      "tool_result_persist",
+    ]);
+    assert.deepEqual(surface.syncHooks, ["before_message_write", "tool_result_persist"]);
+  });
+
+  for (const handlers of ["MissingHooks", "Record<string, () => void>"]) {
+    withTempOpenClawPackage((writeFile) => {
+      writeBasePackage(writeFile, "0.0.0-unreadable-hooks", {});
+      writeFile(
+        "dist/types.d.ts",
+        "type OpenClawPluginApi = { registerFixture: () => void };\n" +
+          "type PluginManifestContracts = { tools?: string[] };\n" +
+          `type PluginHookHandlerMap = ${handlers} & { partial_hook: () => void };\n` +
+          "type PluginHookName = keyof PluginHookHandlerMap;\n",
+      );
+      assert.throws(() => readOpenClawSurface(), /hooks.*refusing to generate an empty/);
+    });
+  }
+
   for (const declaration of [false, true]) {
     withTempOpenClawPackage((writeFile) => {
       writeBasePackage(writeFile, "0.0.0-mapped-contracts", {});

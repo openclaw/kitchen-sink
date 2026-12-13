@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read hooks from the OpenClaw 2026.12.8 SDK's combined handler map, including hooks declared in imported types. Refresh the generated fixture, Plugin Inspector, and expected diagnostics for invalid registrations.
+
 - Use the shared Crabbox skill for maintainer proof instead of a vendored workflow copy; document installation and preserve repository approval rules.
 
 - Stage daily CodeQL scans for main after verified scanner-ownership cutover while preserving pull-request coverage.
