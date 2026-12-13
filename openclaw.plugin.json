@@ -2,7 +2,7 @@
   "id": "openclaw-kitchen-sink-fixture",
   "name": "OpenClaw Kitchen Sink",
   "version": "0.4.2",
-  "description": "Generated kitchen-sink fixture for OpenClaw plugin API surface 2026.11.4.",
+  "description": "Generated kitchen-sink fixture for OpenClaw plugin API surface 2026.12.8.",
   "enabledByDefault": false,
   "kind": [
     "tool",
@@ -197,14 +197,17 @@
     "codeModeExecutors": [
       "kitchen-sink-code-mode-executors"
     ],
+    "commandRuntimeCapabilities": [
+      "kitchen-sink-command-runtime-capabilities"
+    ],
+    "conversationAccess": [
+      "kitchen-sink-conversation-access"
+    ],
     "decisionProviders": [
       "kitchen-sink-decision-providers"
     ],
     "documentExtractors": [
       "kitchen-sink-document-extractors"
-    ],
-    "embeddedExtensionFactories": [
-      "kitchen-sink-embedded-extension-factories"
     ],
     "embeddingProviders": [
       "kitchen-sink-embedding-providers",
@@ -239,12 +242,21 @@
       "kitchen-sink-realtime-voice-providers",
       "kitchen-sink-realtime-voice"
     ],
+    "repositoryIntegrations": [
+      "kitchen-sink-repository-integrations"
+    ],
+    "sessionScheduledTurns": [
+      "kitchen-sink-session-scheduled-turns"
+    ],
     "speechProviders": [
       "kitchen-sink-speech-providers",
       "kitchen-sink-speech"
     ],
     "storageProviders": [
       "kitchen-sink-storage-providers"
+    ],
+    "subagentProfiles": [
+      "kitchen-sink-subagent-profiles"
     ],
     "tools": [
       "kitchen-sink-tools",
