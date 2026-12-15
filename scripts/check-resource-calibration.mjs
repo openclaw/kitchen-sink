@@ -99,7 +99,6 @@ try {
   assert.equal(call(rpc).timerTicks, 0);
   assert.deepEqual(call(rpc, { action: "reset" }), { ...empty, active: true });
 
-  // Exercise service stop with both resources still held, then a fresh cycle.
   for (let cycle = 0; cycle < 2; cycle++) {
     await service.start();
     call(rpc, { action: "buffer", bytes: 1 });
