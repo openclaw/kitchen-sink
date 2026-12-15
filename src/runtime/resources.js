@@ -1,5 +1,3 @@
-// Calibration belongs to one service registration. Nothing is allocated until
-// an explicit RPC after start; stop drops every owned resource before returning.
 export function createKitchenResourceOwner() {
   let active = false;
   let buffer;
@@ -64,16 +62,12 @@ export function createKitchenResourceOwner() {
           if (buffer !== undefined) {
             throw new KitchenResourceError("INVALID_REQUEST", "Release the held buffer before acquiring another.");
           }
-          // Touch the allocation so the held-memory control is observable beyond
-          // virtual address reservation. Release does not promise an RSS decrease.
           buffer = Buffer.alloc(params.bytes, 0x5a);
         } else {
           if (timer !== undefined) {
             throw new KitchenResourceError("INVALID_REQUEST", "Release the running timer before acquiring another.");
           }
           timerIntervalMs = params.intervalMs;
-          // Keep the timer referenced: a missing service stop must remain visible
-          // to lifecycle observers instead of being hidden by unref().
           timer = setInterval(() => { timerTicks++; }, timerIntervalMs);
         }
       }
