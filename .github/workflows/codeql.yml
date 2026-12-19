@@ -11,7 +11,6 @@ permissions:
   contents: read
 
 concurrency:
-  # PR updates may supersede older scans; scheduled and manual scans finish.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -28,7 +27,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Maintainers keep this list aligned with supported source languages.
         language: [actions, javascript-typescript]
     steps:
       - name: Checkout
@@ -42,7 +40,6 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
           dependency-caching: true
-          # Keep default security queries, remote threats, and native caching.
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
