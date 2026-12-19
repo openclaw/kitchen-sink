@@ -37,7 +37,6 @@ const cases = [
 ];
 
 try {
-  // Root activation stays inside this test process and its disposable state.
   Object.assign(process.env, isolatedEnv);
   const { loadAndActivateRootPluginRegistry } = await import(
     new URL("plugins/loader.js", import.meta.resolve("openclaw"))
@@ -64,7 +63,6 @@ try {
     };
     const registry = await loadAndActivateRootPluginRegistry({
       config,
-      // Model auto-enablement separately from an operator's explicit selection.
       activationSourceConfig:
         testCase.explicitlyEnabled === false ? { plugins: { load: config.plugins.load } } : config,
       onlyPluginIds: [PLUGIN_ID],
@@ -129,7 +127,6 @@ try {
       continue;
     }
     const [registration] = registrations;
-    // Materialize the host-owned array view before comparing its values.
     assert.deepEqual([...registration.runtimes], runtimes);
     for (const runtime of runtimes) {
       const event = {
@@ -163,7 +160,6 @@ try {
     console.log(`Middleware host admission OK: ${testCase.name} (${runtimes.join(", ")})`);
   }
 } finally {
-  // Host cleanup can outlive the checks; keep its environment isolated until exit.
   process.once("exit", () => rmSync(scratch, { recursive: true, force: true }));
 }
 
