@@ -48,8 +48,6 @@ export function buildKitchenResourceMethod(resources) {
       status = resources.execute(params);
     } catch (error) {
       if (!(error instanceof KitchenResourceError)) throw error;
-      // Gateway's public ErrorShape is { code, message }; constructing the wire
-      // payload directly avoids importing a broad host runtime for this fixture.
       respond(false, undefined, { code: error.code, message: error.message });
       return;
     }
