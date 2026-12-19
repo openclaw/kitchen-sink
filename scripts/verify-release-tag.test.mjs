@@ -48,7 +48,6 @@ function fixture(t) {
   git("remote", "add", "origin", remote);
   git("push", "origin", "HEAD:refs/heads/main");
   const source = git("rev-parse", "HEAD");
-  // Historical source tags contain policy but need not contain the workflow's verifier.
   mkdirSync(join(repo, ".release-tools/scripts"), { recursive: true });
   copyFileSync(join(root, "scripts/verify-release-tag.mjs"), join(repo, ".release-tools/scripts/verify-release-tag.mjs"));
   const sign = (key = "trusted", target = "HEAD", message = "release") => {
@@ -62,7 +61,6 @@ function fixture(t) {
   });
   const bin = join(dir, "bin");
   mkdirSync(bin);
-  // Only external mutations are stubbed. Signature, ref and remote checks use real Git/SSH.
   writeFileSync(join(bin, "npm"), '#!/bin/sh\nprintf "npm %s\\n" "$*" >> "$MUTATION_LOG"\n', { mode: 0o755 });
   writeFileSync(join(bin, "gh"), '#!/bin/sh\nif [ "$2" = view ]; then exit "${DRAFT_EXISTS:-1}"; fi\nprintf "gh %s\\n" "$*" >> "$MUTATION_LOG"\n', { mode: 0o755 });
   const mutations = join(dir, "mutations");
@@ -124,7 +122,6 @@ for (const kind of ["missing", "lightweight", "unsigned", "unknown", "tampered",
     if (kind === "unsigned") f.git("tag", "-a", tag, "-m", "release");
     if (kind === "unknown") {
       f.sign("unknown");
-      // A dirty trust file must not authorize a signer absent from the committed policy.
       writeFileSync(join(f.repo, ".github/release-allowed-signers"),
         `fixture ${readFileSync(join(f.dir, "unknown.pub"), "utf8")}`);
     }
@@ -161,7 +158,6 @@ test("same-target replacement fails frozen publish and already-published paths",
   const original = f.sign();
   const replacement = f.sign("trusted", "HEAD", "replacement");
   assert.notEqual(replacement, original);
-  // Keep the validated local object while replacing only the remote tag.
   f.git("update-ref", `refs/tags/${tag}`, original);
   for (const name of ["Publish to npm", "Report already-published release state"]) {
     const result = f.shell(stepBody(release, name), { TAG_OBJECT: original, SOURCE_SHA: f.source });

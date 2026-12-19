@@ -41,7 +41,6 @@ try {
     throw new Error(`${tag} must have an SSH signature`);
   }
 
-  // Read policy from the frozen commit, so an uncommitted allowlist cannot grant trust.
   const scratch = mkdtempSync(join(tmpdir(), "release-tag-"));
   try {
     const signers = join(scratch, "allowed-signers");
@@ -57,7 +56,6 @@ try {
     rmSync(scratch, { recursive: true, force: true });
   }
 
-  // A replacement signed tag can still target the same commit. Bind both identities.
   const remote = new Map(git("ls-remote", "--exit-code", "origin", ref, `${ref}^{}`)
     .split("\n").map((line) => line.split(/\s+/).reverse()));
   if (remote.get(ref) !== object || remote.get(`${ref}^{}`) !== source) {
