@@ -19,7 +19,6 @@ try {
   mkdirSync(home);
   mkdirSync(databaseDir, { recursive: true });
   const database = new DatabaseSync(databasePath);
-  // A future schema makes accidental caller-state reads visible in cleanup errors.
   database.exec("PRAGMA user_version = 2147483647");
   database.close();
   const originalDatabase = readFileSync(databasePath);
