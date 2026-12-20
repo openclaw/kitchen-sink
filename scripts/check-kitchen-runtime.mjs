@@ -184,7 +184,6 @@ const channelAccountCases = [
   ["synthetic missing", {}, "missing", true, false, "needs_setup"],
 ];
 for (const [label, channelConfig, accountId, enabled, configured, statusState] of channelAccountCases) {
-  // Conflicting top-level fields must not override the canonical channel config.
   const cfg = {
     enabled: !enabled,
     disabled: enabled,
@@ -618,7 +617,6 @@ otherRealtimeSession.close();
 assert.equal(otherTranscripts.length, 1);
 assert.match(otherTranscripts[0], /Kitchen Sink transcript for 11 bytes of audio/);
 
-// The caller may transfer or reuse its audio storage as soon as sendAudio returns.
 const transferredTranscripts = [];
 const transferredSession = realtimeTranscriptionProvider.createSession({
   onTranscript: (text) => transferredTranscripts.push(text),
