@@ -39,8 +39,6 @@ import {
   stripDataUrl,
 } from "../scenarios.js";
 
-// Provider builders intentionally stay thin: map OpenClaw provider contracts to
-// deterministic scenarios/fixtures, and keep the mock behavior outside runtime wiring.
 export function buildKitchenImageProvider(runtime) {
   return {
     id: IMAGE_PROVIDER_ID,
@@ -230,7 +228,6 @@ export function buildKitchenRealtimeVoiceProvider() {
           audioChunks += 1;
           const text = "Kitchen Sink realtime voice heard audio.";
           req.onTranscript?.("user", text, false);
-          // Relay teardown retires callback authority, so finish while it still owns this input.
           if (connected) {
             req.onTranscript?.("user", text, true);
           }

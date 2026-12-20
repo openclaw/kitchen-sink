@@ -67,8 +67,6 @@ export {
   kitchenTextRuntimeModelDefinition,
 } from "./fixtures/text.js";
 
-// Human scenarios are the end-to-end smoke matrix: dry prefix routing, live LLM
-// plus Kitchen Sink provider routing, hooks, channels, search/fetch, and memory.
 export const KITCHEN_HUMAN_SCENARIOS = Object.freeze([
   {
     id: "dry.prefix-image",
@@ -115,8 +113,6 @@ export const KITCHEN_HUMAN_SCENARIOS = Object.freeze([
 ]);
 
 export function createKitchenScenarioRuntime(options = {}) {
-  // Clock and sleep are injectable so tests can prove the 10s job lifecycle
-  // without actually waiting, while real runtime execution still behaves async.
   const runtime = {
     delayMs: normalizeDelayMs(options.delayMs),
     sleep: typeof options.sleep === "function" ? options.sleep : defaultSleep,
@@ -238,8 +234,6 @@ export async function runKitchenHumanScenario(runtime, idOrPrompt) {
 }
 
 export async function runKitchenScenario(runtime, request = {}) {
-  // Central dispatcher for deterministic provider behavior. Runtime builders
-  // adapt OpenClaw APIs into this small scenario vocabulary.
   const scenario = normalizeScenario(request.scenario);
   if (scenario === "image.generate" || scenario === "image.edit") {
     const prompt = normalizePrompt(request.prompt, "a kitchen sink fixture image");
@@ -813,8 +807,6 @@ export function extractInteractiveText(ctx) {
 }
 
 export function observeKitchenHook(name, event, context) {
-  // Hooks receive different shapes across tool, provider, and agent surfaces.
-  // Normalize them into scenario ids so reports stay comparable.
   const toolId = firstHookString(event, ["toolName", "toolId", "name", "id"]) ||
     firstHookString(event?.tool, ["id", "name"]);
   const providerId = firstHookString(event, ["providerId", "provider", "selectedProvider"]) ||
@@ -1126,7 +1118,6 @@ function createBeforeToolCallDecision({ scenarioId, text, toolId }) {
 function createReplyPayloadSendingResult(event, context) {
   const payload = event?.payload && typeof event.payload === "object" ? event.payload : {};
   const fixture = payload.channelData?.kitchenSink;
-  // Reply text is a scenario trigger only after the channel or producer marks ownership.
   if (
     event?.channel !== CHANNEL_ID &&
     context?.channelId !== CHANNEL_ID &&
