@@ -5,14 +5,10 @@ import ts from "typescript";
 
 const require = createRequire(import.meta.url);
 
-// The published package keeps this owner-specific shim for bundled-plugin
-// compatibility, but current OpenClaw marks it reserved rather than public.
 const reservedBundledPluginSdkExports = new Set([
   "openclaw/plugin-sdk/codex-mcp-projection",
 ]);
 
-// These compatibility seams remain available for older plugins but are no
-// longer part of the current fixture surface.
 const deprecatedPluginSdkExports = new Set(["openclaw/plugin-sdk"]);
 const deprecatedPluginRegistrars = new Set(["registerMemoryEmbeddingProvider"]);
 const deprecatedManifestContracts = new Set(["memoryEmbeddingProviders"]);
@@ -24,8 +20,6 @@ export const registrarProbeExclusions = {
     "Would replace the host's durable task lifecycle with an isolated in-memory fixture.",
 };
 
-// These bundled-plugin convenience barrels existed in published OpenClaw builds
-// but were retired from the public package export contract on current main.
 const retiredPluginSdkExports = new Set([
   "openclaw/plugin-sdk/bluebubbles",
   "openclaw/plugin-sdk/bluebubbles-policy",
@@ -242,8 +236,6 @@ function parseHookNames(source, filePath) {
   if (!/\btype\s+PluginHookName\s*=/.test(source)) {
     return [];
   }
-  // The SDK composes its handler map from local and imported types. Only a
-  // finite set of string literals proves we resolved the whole set of keys.
   const program = ts.createProgram([filePath], {
     module: ts.ModuleKind.NodeNext,
     noEmit: true,
@@ -363,7 +355,6 @@ function parseManifestContractKeys(type, sourceFile) {
   if (!variable) {
     return [];
   }
-  // Published declarations use a readonly tuple; source builds keep the const array.
   const tuple = variable.type && ts.isTypeOperatorNode(variable.type)
     ? variable.type.type
     : variable.type;
