@@ -2,7 +2,7 @@
   "id": "openclaw-kitchen-sink-fixture",
   "name": "OpenClaw Kitchen Sink",
   "version": "0.4.2",
-  "description": "Generated kitchen-sink fixture for OpenClaw plugin API surface 2026.12.8.",
+  "description": "Generated kitchen-sink fixture for OpenClaw plugin API surface 2026.12.17.",
   "enabledByDefault": false,
   "kind": [
     "tool",
@@ -209,6 +209,9 @@
     "documentExtractors": [
       "kitchen-sink-document-extractors"
     ],
+    "downloadDictationModelOnInstall": [
+      "kitchen-sink-download-dictation-model-on-install"
+    ],
     "embeddingProviders": [
       "kitchen-sink-embedding-providers",
       "kitchen-sink-embedding"
@@ -244,6 +247,9 @@
     ],
     "repositoryIntegrations": [
       "kitchen-sink-repository-integrations"
+    ],
+    "selectDictationOnInstall": [
+      "kitchen-sink-select-dictation-on-install"
     ],
     "sessionScheduledTurns": [
       "kitchen-sink-session-scheduled-turns"
