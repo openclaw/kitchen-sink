@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { generatedRegistrarNames } from "../src/generated-registrars.js";
 import { plugin } from "../src/index.js";
 import setup from "../src/setup.js";
 import {
@@ -1038,9 +1039,22 @@ assert.ok(
   adversarial.registerChannel?.some(([channel]) => channel.id === "kitchen-sink-channel-probe"),
   "adversarial registers generated invalid channel probe",
 );
-assert.ok(
-  adversarial.registerCompactionProvider?.some(([provider]) => provider.id === "kitchen-sink-compaction-provider"),
-  "adversarial registers generated invalid compaction probe",
-);
+const supportsCompactionProbe = generatedRegistrarNames.includes("registerCompactionProvider");
+for (const [personality, captured] of [["full", registrations], ["adversarial", adversarial]]) {
+  assert.equal(
+    captured.registerCompactionProvider?.some(
+      ([provider]) => provider.id === "kitchen-sink-compaction-provider",
+    ) ?? false,
+    supportsCompactionProbe,
+    `${personality}: invalid compaction probe follows the generated registrar surface`,
+  );
+  assert.equal(
+    KITCHEN_SINK_EXPECTED_DIAGNOSTICS[personality].includes(
+      'compaction provider "kitchen-sink-compaction-provider" registration missing summarize',
+    ),
+    supportsCompactionProbe,
+    `${personality}: compaction diagnostic follows the generated registrar surface`,
+  );
+}
 
 console.log("Kitchen runtime OK");
