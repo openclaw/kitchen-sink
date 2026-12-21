@@ -28,6 +28,7 @@ jobs:
       - run: npm install openclaw@latest --save-exact --package-lock
       - run: npm install @openclaw/plugin-inspector@latest --save-dev --save-exact --package-lock
       - run: npm run sync:surface
+      - run: npm install --package-lock-only --ignore-scripts
       - run: npm test
       - run: npm run plugin:inspect:runtime
       - name: Open pull request

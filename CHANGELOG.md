@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use patched parse5 for the OpenClaw 2026.12.17 development fixture and refresh the lockfile after SDK generation updates the minimum host.
+
 - Keep SDK refreshes working when the host no longer exposes the compaction provider registrar.
 
 - Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
