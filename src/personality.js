@@ -5,6 +5,8 @@ export const KITCHEN_SINK_PERSONALITIES = ["full", "conformance", "adversarial"]
 export const DEFAULT_KITCHEN_SINK_PERSONALITY = "full";
 
 const registrarDiagnostics = {
+  registerCompactionProvider:
+    'compaction provider "kitchen-sink-compaction-provider" registration missing summarize',
   registerAgentExecutorController: "agent executor controller requires an absolute workspaceDirectory",
   registerGatewayAccessPolicy: "Gateway access policy requires an authorize handler",
   registerDecisionProvider: "invalid versioned decision provider contract",
@@ -23,7 +25,6 @@ const probeDiagnostics = [
   'agent harness "kitchen-sink-agent-harness" registration missing required runtime methods',
   'channel "kitchen-sink-channel-probe" registration missing or invalid required capabilities.chatTypes',
   "cli registration missing explicit commands metadata",
-  'compaction provider "kitchen-sink-compaction-provider" registration missing summarize',
   "context engine registration missing id",
   "http route registration missing or invalid auth: /kitchen-sink/http-route",
   "invalid widget presenter registration",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep SDK refreshes working when the host no longer exposes the compaction provider registrar.
+
 - Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
 
 - Patch minimatch in the development dependency graph.
