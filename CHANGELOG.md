@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Development: use the tiny AWS Crabbox class and automatic root disk sizing for routine checks.
+
 - Patch minimatch in the development dependency graph.
 
 - Give routine dependency updates a seven-day Dependabot cooldown.
