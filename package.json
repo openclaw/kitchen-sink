@@ -49,15 +49,15 @@
     "install": {
       "npmSpec": "@openclaw/kitchen-sink",
       "defaultChoice": "npm",
-      "minHostVersion": ">=2026.12.17"
+      "minHostVersion": ">=2026.12.18"
     },
     "release": {
       "publishToClawHub": false,
       "publishToNpm": true
     },
     "build": {
-      "openclawVersion": "2026.12.17",
-      "pluginSdkVersion": "2026.12.17"
+      "openclawVersion": "2026.12.18",
+      "pluginSdkVersion": "2026.12.18"
     }
   },
   "scripts": {
@@ -83,11 +83,11 @@
   },
   "devDependencies": {
     "@openclaw/plugin-inspector": "0.5.1",
-    "openclaw": "2026.12.17",
+    "openclaw": "2026.12.18",
     "typescript": "6.0.3"
   },
   "peerDependencies": {
-    "openclaw": ">=2026.12.17"
+    "openclaw": ">=2026.12.18"
   },
   "peerDependenciesMeta": {
     "openclaw": {
