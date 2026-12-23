@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update Hono and domutils in the development fixture and use htmlparser2 12 for LinkeDOM.
+
 - Use patched parse5 for the OpenClaw 2026.12.17 development fixture and refresh the lockfile after SDK generation updates the minimum host.
 
 - Keep SDK refreshes working when the host no longer exposes the compaction provider registrar.
