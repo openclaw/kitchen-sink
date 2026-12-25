@@ -12,7 +12,7 @@
 
 - Patch minimatch in the development dependency graph.
 
-- Give routine dependency updates a seven-day Dependabot cooldown.
+- Give routine npm and GitHub Actions updates a seven-day Dependabot cooldown.
 
 - Read hooks from the OpenClaw 2026.12.8 SDK's combined handler map, including hooks declared in imported types. Refresh the generated fixture, Plugin Inspector, and expected diagnostics for invalid registrations.
 
