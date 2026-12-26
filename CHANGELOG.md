@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the automated SDK refresh immediate for OpenClaw and Plugin Inspector while giving newly resolved third-party packages seven days to age.
+
 - Update Hono and domutils in the development fixture and use htmlparser2 12 for LinkeDOM.
 
 - Use patched parse5 for the OpenClaw 2026.12.17 development fixture and refresh the lockfile after SDK generation updates the minimum host.
