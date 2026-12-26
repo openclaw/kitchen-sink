@@ -25,10 +25,20 @@ jobs:
         with:
           node-version: "24.22.1"
           cache: npm
-      - run: npm install openclaw@latest --save-exact --package-lock
-      - run: npm install @openclaw/plugin-inspector@latest --save-dev --save-exact --package-lock
-      - run: npm run sync:surface
-      - run: npm install --package-lock-only --ignore-scripts
+      - name: Update the SDK and regenerate the fixture surface
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(npm --version)" = "11.19.1"
+          release_age=(
+            --min-release-age=7
+            --min-release-age-exclude=openclaw
+            --min-release-age-exclude=@openclaw/plugin-inspector
+          )
+          npm install openclaw@latest @openclaw/plugin-inspector@latest \
+            --save-dev --save-exact --package-lock "${release_age[@]}"
+          npm run sync:surface
+          npm install --package-lock-only --ignore-scripts "${release_age[@]}"
       - run: npm test
       - run: npm run plugin:inspect:runtime
       - name: Open pull request
