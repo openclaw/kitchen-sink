@@ -25,13 +25,11 @@ jobs:
         with:
           node-version: "24.22.1"
           cache: npm
-      - name: Install the SDK updater's npm version
-        run: npm install --global npm@12.2.3
       - name: Update the SDK and regenerate the fixture surface
         shell: bash
         run: |
           set -euo pipefail
-          test "$(npm --version)" = "12.2.3"
+          test "$(npm --version)" = "11.19.1"
           release_age=(
             --min-release-age=7
             --min-release-age-exclude=openclaw
